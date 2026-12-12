@@ -35,7 +35,7 @@
                     type="search"
                     id="cari-jalan"
                     class="map-search-input"
-                    placeholder="Filter NAMRJL, Jenis_Jln, MSKMNTRN, Kapasitas, Jns_Prkrsn..."
+                    placeholder="Filter ID, NAMA_JLN, JNS_JLN, MSKMNTRN, PANJANG_M, KAPASITAS, PERKERASAN, ARAH..."
                     autocomplete="off"
                 >
                 <button type="button" id="reset-cari-jalan" class="map-search-reset">Reset</button>
@@ -47,13 +47,14 @@
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">No</th>
-                            <th scope="col">NAMRJL</th>
-                            <th scope="col">Jenis_Jln</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">NAMA_JLN</th>
+                            <th scope="col">JNS_JLN</th>
                             <th scope="col">MSKMNTRN</th>
-                            <th scope="col">Panjang_Jl</th>
-                            <th scope="col">Kapasitas</th>
-                            <th scope="col">Jns_Prkrsn</th>
+                            <th scope="col">PANJANG_M</th>
+                            <th scope="col">KAPASITAS</th>
+                            <th scope="col">PERKERASAN</th>
+                            <th scope="col">ARAH</th>
                         </tr>
                     </thead>
                     <tbody id="tabel-jalan-body"></tbody>
@@ -149,6 +150,14 @@
         return teks;
     }
 
+    function formatArah(nilai) {
+        const bersih = bersihkanNilai(nilai, "-");
+        if (bersih === "0" || bersih === "1") {
+            return bersih;
+        }
+        return bersih;
+    }
+
     function setStatus(pesan, tipe = "info") {
         if (!statusData) return;
         statusData.textContent = pesan;
@@ -236,26 +245,27 @@
 
         if (potongan.length === 0) {
             const trKosong = document.createElement("tr");
-            trKosong.innerHTML = `<td colspan="7">Tidak ada ruas jalan yang cocok dengan kata kunci.</td>`;
+            trKosong.innerHTML = `<td colspan="8">Tidak ada ruas jalan yang cocok dengan kata kunci.</td>`;
             tabelBody.appendChild(trKosong);
         } else {
             const fragment = document.createDocumentFragment();
             potongan.forEach((item) => {
                 const tr = document.createElement("tr");
                 tr.style.cursor = "pointer";
-                tr.dataset.id = String(item.no);
-                if (item.no === idFiturAktif) {
+                tr.dataset.id = String(item.id);
+                if (item.id === idFiturAktif) {
                     tr.classList.add("aktif-baris");
                 }
 
                 tr.innerHTML = `
-                    <td>${item.no}</td>
-                    <td>${escapeHTML(item.namrjl)}</td>
-                    <td>${escapeHTML(item.jenisJln)}</td>
+                    <td>${escapeHTML(item.id)}</td>
+                    <td>${escapeHTML(item.namaJln)}</td>
+                    <td>${escapeHTML(item.jnsJln)}</td>
                     <td>${escapeHTML(item.mskmntrn)}</td>
-                    <td>${escapeHTML(item.panjangJl)}</td>
+                    <td>${escapeHTML(item.panjangM)}</td>
                     <td>${escapeHTML(item.kapasitas)}</td>
-                    <td>${escapeHTML(item.jnsPrkrsn)}</td>
+                    <td>${escapeHTML(item.perkerasan)}</td>
+                    <td>${escapeHTML(item.arah)}</td>
                 `;
 
                 fragment.appendChild(tr);
@@ -301,14 +311,14 @@
             const baris = event.target.closest("tr");
             if (!baris || !baris.dataset.id) return;
 
-            const noDipilih = Number(baris.dataset.id);
-            idFiturAktif = noDipilih;
+            const idDipilih = String(baris.dataset.id);
+            idFiturAktif = idDipilih;
 
             tabelBody.querySelectorAll("tr").forEach((tr) => {
-                tr.classList.toggle("aktif-baris", Number(tr.dataset.id) === noDipilih);
+                tr.classList.toggle("aktif-baris", String(tr.dataset.id) === idDipilih);
             });
 
-            const itemCocok = semuaDataJalan.find((d) => d.no === noDipilih);
+            const itemCocok = semuaDataJalan.find((d) => String(d.id) === idDipilih);
             if (itemCocok) {
                 fokusKeLayer(itemCocok.layer);
             }
@@ -417,21 +427,25 @@
                         nomorUrut += 1;
                         const props = feature.properties || {};
 
-                        const namrjl = bersihkanNilai(props.NAMRJL);
-                        const jenisJln = bersihkanNilai(props.Jenis_Jln);
-                        const mskmntrn = bersihkanNilai(props.MSKMNTRN);
-                        const panjangJl = bersihkanNilai(props.Panjang_Jl);
-                        const kapasitas = bersihkanNilai(props.Kapasitas);
-                        const jnsPrkrsn = bersihkanNilai(props.Jns_Prkrsn);
+                        const idNilai = bersihkanNilai(props.ID ?? props.id, String(nomorUrut));
+                        const namaJln = bersihkanNilai(props.NAMA_JLN ?? props.nama_jln);
+                        const jnsJln = bersihkanNilai(props.JNS_JLN ?? props.jns_jln);
+                        const mskmntrn = bersihkanNilai(props.MSKMNTRN ?? props.mskmntrn);
+                        const panjangM = bersihkanNilai(props.PANJANG_M ?? props.panjang_m);
+                        const kapasitas = bersihkanNilai(props.KAPASITAS ?? props.kapasitas);
+                        const perkerasan = bersihkanNilai(props.PERKERASAN ?? props.perkerasan);
+                        const arah = formatArah(props.ARAH ?? props.arah);
 
                         layer.bindPopup(
                             `<div class="popup-jalan">` +
-                                `<strong>${escapeHTML(namrjl)}</strong><br>` +
-                                `Jenis_Jln: ${escapeHTML(jenisJln)}<br>` +
+                                `<strong>${escapeHTML(namaJln)}</strong><br>` +
+                                `ID: ${escapeHTML(idNilai)}<br>` +
+                                `JNS_JLN: ${escapeHTML(jnsJln)}<br>` +
                                 `MSKMNTRN: ${escapeHTML(mskmntrn)}<br>` +
-                                `Panjang_Jl: ${escapeHTML(panjangJl)}<br>` +
-                                `Kapasitas: ${escapeHTML(kapasitas)}<br>` +
-                                `Jns_Prkrsn: ${escapeHTML(jnsPrkrsn)}` +
+                                `PANJANG_M: ${escapeHTML(panjangM)}<br>` +
+                                `KAPASITAS: ${escapeHTML(kapasitas)}<br>` +
+                                `PERKERASAN: ${escapeHTML(perkerasan)}<br>` +
+                                `ARAH: ${escapeHTML(arah)}` +
                             `</div>`,
                             { maxWidth: 280 }
                         );
@@ -447,22 +461,24 @@
                         });
 
                         const itemData = {
-                            no: nomorUrut,
-                            namrjl,
-                            jenisJln,
+                            id: idNilai,
+                            namaJln,
+                            jnsJln,
                             mskmntrn,
-                            panjangJl,
+                            panjangM,
                             kapasitas,
-                            jnsPrkrsn,
+                            perkerasan,
+                            arah,
                             layer,
                             teksCari: [
-                                nomorUrut,
-                                namrjl,
-                                jenisJln,
+                                idNilai,
+                                namaJln,
+                                jnsJln,
                                 mskmntrn,
-                                panjangJl,
+                                panjangM,
                                 kapasitas,
-                                jnsPrkrsn
+                                perkerasan,
+                                arah
                             ].join(" ").toLowerCase()
                         };
 
@@ -470,12 +486,12 @@
                             L.DomEvent.stopPropagation(event);
                             pilihLayerJalan(layer);
 
-                            idFiturAktif = itemData.no;
-                            if (!dataTersaring.some((d) => d.no === itemData.no)) {
+                            idFiturAktif = String(itemData.id);
+                            if (!dataTersaring.some((d) => String(d.id) === idFiturAktif)) {
                                 if (inputCariJalan) inputCariJalan.value = "";
                                 dataTersaring = [...semuaDataJalan];
                             }
-                            const posisi = dataTersaring.findIndex((d) => d.no === itemData.no);
+                            const posisi = dataTersaring.findIndex((d) => String(d.id) === idFiturAktif);
                             if (posisi >= 0) {
                                 halamanAktif = Math.floor(posisi / UKURAN_HALAMAN) + 1;
                             }
