@@ -2,62 +2,124 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
     font-family: "Segoe UI", sans-serif;
-    background-color: #f4f6f5;
+    background-color: #f2f6f9;
     color: #1e293b;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
-header {
-    background-color: #14532d;
+/* --- HEADER & NAVIGASI --- */
+.site-header {
+    background: linear-gradient(125deg, #003852 0%, #003C58 55%, #043F5C 100%);
     color: #ffffff;
-    padding: 16px 24px;
+    padding: 20px 24px;
+    box-shadow: 0 6px 20px rgba(0, 56, 82, 0.18);
 }
 
 .header-inner {
     max-width: 1120px;
     margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.eyebrow {
+    display: inline-block;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #bae6fd;
+    margin-bottom: 4px;
 }
 
 .brand h1 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.6rem;
     line-height: 1.25;
 }
 
 .subtitle {
-    margin: 4px 0 0;
-    font-size: 0.9rem;
-    color: #dcfce7;
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+    color: #e0f2fe;
 }
 
+nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+nav a {
+    display: block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background-color: rgba(255, 255, 255, 0.14);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    background-color: rgba(255, 255, 255, 0.28);
+    outline: 2px solid #bae6fd;
+    outline-offset: 2px;
+}
+
+/* --- KONTEN UTAMA --- */
 main {
     max-width: 1120px;
     margin: 24px auto;
     padding: 0 16px;
 }
 
-section {
+.panel-card {
     background-color: #ffffff;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 8px;
+    padding: 22px;
+    margin-bottom: 22px;
+    border-radius: 10px;
+    box-shadow: 0 8px 22px rgba(0, 56, 82, 0.06);
 }
 
-section h2 {
+.panel-card h2 {
     margin-top: 0;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
+    color: #003C58;
+}
+
+.section-lead {
+    margin: 6px 0 14px;
+    color: #475569;
+    font-size: 0.94rem;
+}
+
+section[id] {
+    scroll-margin-top: 20px;
 }
 
 #map {
     width: 100%;
     height: 460px;
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: #e2e8f0;
 }
 
+/* --- TABEL & PAGINASI --- */
 .table-responsive {
     width: 100%;
     overflow-x: auto;
@@ -77,19 +139,22 @@ th, td {
 }
 
 th {
-    background-color: #f8fafc;
+    background-color: #f0f7fa;
+    color: #003852;
     font-weight: 600;
 }
 
 tbody tr:hover {
-    background-color: #f0fdf4;
+    background-color: #e6f2f8;
 }
 
 tbody tr.aktif-baris {
-    background-color: #dcfce7;
+    background-color: #cde7f5;
+    color: #003852;
     font-weight: 600;
 }
 
+/* --- STATUS, TOOLBAR & KONTROL PETA --- */
 .status-peta {
     margin: 0 0 12px;
     padding: 10px 14px;
@@ -101,15 +166,21 @@ tbody tr.aktif-baris {
 }
 
 .status-peta.info {
-    background-color: #eff6ff;
-    color: #1e3a8a;
-    border-left-color: #2563eb;
+    background-color: #e6f2f8;
+    color: #003852;
+    border-left-color: #003C58;
 }
 
 .status-peta.sukses {
     background-color: #f0fdf4;
     color: #14532d;
     border-left-color: #16a34a;
+}
+
+.status-peta.peringatan {
+    background-color: #fffbeb;
+    color: #78350f;
+    border-left-color: #d97706;
 }
 
 .status-peta.error {
@@ -120,13 +191,6 @@ tbody tr.aktif-baris {
 
 .popup-jalan {
     line-height: 1.5;
-}
-
-footer {
-    text-align: center;
-    padding: 16px;
-    color: #475569;
-    font-size: 0.9rem;
 }
 
 .map-toolbar {
@@ -146,9 +210,9 @@ footer {
 }
 
 .map-search-input:focus-visible {
-    outline: 2px solid #14532d;
+    outline: 2px solid #003C58;
     outline-offset: 1px;
-    border-color: #14532d;
+    border-color: #003C58;
 }
 
 .map-search-reset {
@@ -156,7 +220,7 @@ footer {
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background-color: #f8fafc;
-    color: #1e293b;
+    color: #003852;
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
@@ -187,6 +251,78 @@ footer {
     color: #334155;
 }
 
+.reset-view-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #003C58;
+    background-color: #ffffff;
+    text-decoration: none;
+}
+
+.reset-view-btn:hover,
+.reset-view-btn:focus-visible {
+    background-color: #e6f2f8;
+    color: #003852;
+}
+
+.koordinat-peta {
+    background-color: rgba(255, 255, 255, 0.94);
+    padding: 4px 8px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0, 56, 82, 0.16);
+    font-family: Consolas, monospace;
+    font-size: 0.78rem;
+    color: #003852;
+    margin-bottom: 4px;
+}
+
+.legenda-peta {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 10px 12px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 56, 82, 0.16);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: #1e293b;
+}
+
+.legenda-peta h3 {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: #003C58;
+}
+
+.legenda-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.legenda-item:last-child {
+    margin-bottom: 0;
+}
+
+.simbol-garis-jalan {
+    width: 18px;
+    height: 0;
+    border-top: 3.5px solid #fbbf24;
+    flex-shrink: 0;
+}
+
+.simbol-garis-kelurahan {
+    width: 18px;
+    height: 10px;
+    border: 2px dashed #dc2626;
+    background-color: rgba(239, 68, 68, 0.08);
+    flex-shrink: 0;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
@@ -197,4 +333,26 @@ footer {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+}
+
+/* --- FOOTER --- */
+.site-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    padding: 20px 16px;
+    margin-top: 28px;
+    text-align: center;
+    color: #475569;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+    .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .brand h1 {
+        font-size: 1.35rem;
+    }
 }
