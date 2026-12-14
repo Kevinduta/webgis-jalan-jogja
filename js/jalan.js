@@ -107,14 +107,43 @@ koordinatControl.onAdd = function () {
 };
 koordinatControl.addTo(map);
 
+let boundsJalanTerakhir = null;
+const mapContainerEl = map.getContainer();
+
+function perbaruiCursorPeta(latlng) {
+    if (!mapContainerEl || !latlng) return;
+
+    const diAtasJalan = map.hasLayer(layerJalan) &&
+        Boolean(cariRuasJalanTerdekat(latlng, TOLERANSI_KLIK_JALAN_PX));
+
+    mapContainerEl.style.cursor = diAtasJalan ? "pointer" : "";
+}
+
 map.on("mousemove", (e) => {
     const el = document.querySelector(".koordinat-peta");
     if (el) {
         el.textContent = `Lat: ${e.latlng.lat.toFixed(6)} | Lng: ${e.latlng.lng.toFixed(6)}`;
     }
+    perbaruiCursorPeta(e.latlng);
 });
 
-let boundsJalanTerakhir = null;
+map.on("mouseout", () => {
+    if (mapContainerEl) {
+        mapContainerEl.style.cursor = "";
+    }
+});
+
+map.on("movestart", () => {
+    if (mapContainerEl) {
+        mapContainerEl.style.cursor = "";
+    }
+    semuaDataJalan.forEach((item) => {
+        if (item.layer && item.layer !== layerTerpilih) {
+            const cocok = dataTersaring.includes(item);
+            setStyleNormal(item.layer, cocok, getWarnaDasarItem(item));
+        }
+    });
+});
 
 function zoomKeSeluruhLayer() {
     if (boundsJalanTerakhir && boundsJalanTerakhir.isValid()) {
