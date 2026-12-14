@@ -2,146 +2,322 @@
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
+html,
+body {
+    height: 100%;
+    margin: 0;
 }
 
-body {
-    margin: 0;
+body.webgis-app {
+    display: flex;
+    flex-direction: column;
     font-family: "Segoe UI", sans-serif;
     background-color: #f2f6f9;
     color: #1e293b;
-    line-height: 1.65;
+    line-height: 1.5;
+    overflow: hidden;
 }
 
-/* --- HEADER & NAVIGASI --- */
+/* --- HEADER RINGKAS --- */
 .site-header {
+    flex-shrink: 0;
     background: linear-gradient(125deg, #003852 0%, #003C58 55%, #043F5C 100%);
     color: #ffffff;
-    padding: 20px 24px;
-    box-shadow: 0 6px 20px rgba(0, 56, 82, 0.18);
+    padding: 12px 20px;
+    box-shadow: 0 4px 16px rgba(0, 56, 82, 0.2);
+    z-index: 500;
 }
 
 .header-inner {
-    max-width: 1120px;
-    margin: 0 auto;
+    max-width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
+    align-items: center;
     gap: 16px;
-    flex-wrap: wrap;
 }
 
 .eyebrow {
     display: inline-block;
-    font-size: 0.76rem;
+    font-size: 0.7rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: #bae6fd;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .brand h1 {
     margin: 0;
-    font-size: 1.6rem;
-    line-height: 1.25;
+    font-size: 1.25rem;
+    line-height: 1.2;
 }
 
 .subtitle {
-    margin: 6px 0 0;
-    font-size: 0.92rem;
+    margin: 2px 0 0;
+    font-size: 0.82rem;
     color: #e0f2fe;
 }
 
-nav ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-nav a {
-    display: block;
-    padding: 8px 16px;
+.toggle-panel-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
     border-radius: 999px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
     background-color: rgba(255, 255, 255, 0.14);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
 }
 
-nav a:hover,
-nav a:focus-visible {
-    background-color: rgba(255, 255, 255, 0.28);
+.toggle-panel-btn:hover,
+.toggle-panel-btn:focus-visible {
+    background-color: rgba(255, 255, 255, 0.26);
     outline: 2px solid #bae6fd;
     outline-offset: 2px;
 }
 
-/* --- KONTEN UTAMA --- */
-main {
-    max-width: 1120px;
-    margin: 24px auto;
-    padding: 0 16px;
+/* --- AREA KERJA PETA + PANEL SAMPING KIRI --- */
+.workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
 }
 
-.panel-card {
+.side-panel {
+    width: 440px;
+    max-width: 90vw;
+    height: 100%;
+    flex-shrink: 0;
     background-color: #ffffff;
-    padding: 22px;
-    margin-bottom: 22px;
-    border-radius: 10px;
-    box-shadow: 0 8px 22px rgba(0, 56, 82, 0.06);
+    border-right: 1px solid #cbd5e1;
+    box-shadow: 6px 0 24px rgba(0, 56, 82, 0.08);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow-y: auto;
+    z-index: 400;
 }
 
-.panel-card h2 {
-    margin-top: 0;
-    font-size: 1.2rem;
+.workspace.panel-collapsed .side-panel {
+    display: none;
+}
+
+.side-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.side-panel-header h2 {
+    margin: 0;
+    font-size: 1.08rem;
     color: #003C58;
 }
 
-.section-lead {
-    margin: 6px 0 14px;
+.panel-hint {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
     color: #475569;
-    font-size: 0.94rem;
 }
 
-section[id] {
-    scroll-margin-top: 20px;
+.icon-close-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    color: #003852;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.icon-close-btn:hover,
+.icon-close-btn:focus-visible {
+    background-color: #e6f2f8;
+}
+
+.map-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
 }
 
 #map {
     width: 100%;
-    height: 460px;
-    border-radius: 8px;
+    height: 100%;
     background-color: #e2e8f0;
+}
+
+/* --- FLOATING PILLS DI ATAS PETA --- */
+.map-floating-controls {
+    position: absolute;
+    top: 12px;
+    left: 60px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 650;
+    pointer-events: none;
+}
+
+.map-floating-controls > * {
+    pointer-events: auto;
+}
+
+.floating-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.96);
+    color: #003852;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: inherit;
+    box-shadow: 0 3px 12px rgba(0, 56, 82, 0.16);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.floating-pill-btn:hover,
+.floating-pill-btn:focus-visible {
+    background-color: #e6f2f8;
+    outline: 2px solid #003C58;
+    outline-offset: 1px;
+}
+
+.filter-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: #003C58;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.floating-filter-wrapper {
+    position: relative;
+}
+
+.floating-filter-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 256px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 8px 24px rgba(0, 56, 82, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.floating-filter-popover[hidden] {
+    display: none;
+}
+
+.popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #003852;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.popover-reset-btn {
+    border: none;
+    background: transparent;
+    color: #0284c7;
+    font-size: 0.76rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+.popover-reset-btn:hover {
+    text-decoration: underline;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.filter-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #003852;
+    letter-spacing: 0.02em;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-size: 0.82rem;
+    font-family: inherit;
+}
+
+.filter-select:focus-visible {
+    outline: 2px solid #003C58;
+    outline-offset: 1px;
+    border-color: #003C58;
 }
 
 /* --- TABEL & PAGINASI --- */
 .table-responsive {
+    flex: 1;
+    min-height: 180px;
     width: 100%;
-    overflow-x: auto;
+    overflow: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    font-size: 0.84rem;
 }
 
 th, td {
-    padding: 10px 12px;
-    border-bottom: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
     text-align: left;
     white-space: nowrap;
 }
 
 th {
+    position: sticky;
+    top: 0;
     background-color: #f0f7fa;
     color: #003852;
     font-weight: 600;
+    z-index: 1;
 }
 
 tbody tr:hover {
@@ -156,10 +332,10 @@ tbody tr.aktif-baris {
 
 /* --- STATUS, TOOLBAR & KONTROL PETA --- */
 .status-peta {
-    margin: 0 0 12px;
-    padding: 10px 14px;
+    margin: 0 0 8px;
+    padding: 8px 12px;
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     border-left: 4px solid #64748b;
     background-color: #f1f5f9;
     color: #334155;
@@ -189,6 +365,24 @@ tbody tr.aktif-baris {
     border-left-color: #dc2626;
 }
 
+.meta-dataset,
+.meta-ringkas {
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    color: #475569;
+    line-height: 1.35;
+}
+
+.meta-dataset.sukses {
+    color: #003852;
+    font-weight: 500;
+}
+
+.meta-ringkas {
+    margin-bottom: 8px;
+    color: #64748b;
+}
+
 .popup-jalan {
     line-height: 1.5;
 }
@@ -196,15 +390,16 @@ tbody tr.aktif-baris {
 .map-toolbar {
     display: flex;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .map-search-input {
     flex: 1;
-    padding: 9px 12px;
+    min-width: 0;
+    padding: 8px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-family: inherit;
     color: #1e293b;
 }
@@ -216,12 +411,12 @@ tbody tr.aktif-baris {
 }
 
 .map-search-reset {
-    padding: 9px 14px;
+    padding: 8px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     background-color: #f8fafc;
     color: #003852;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -241,14 +436,27 @@ tbody tr.aktif-baris {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-top: 14px;
+    gap: 8px;
+    margin-top: 10px;
 }
 
 .paginasi-label {
-    font-size: 0.92rem;
+    font-size: 0.84rem;
     font-weight: 500;
     color: #334155;
+}
+
+.panel-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+.panel-footer p {
+    margin: 0;
 }
 
 .reset-view-btn {
@@ -294,7 +502,7 @@ tbody tr.aktif-baris {
 .legenda-peta h3 {
     margin: 0 0 8px;
     font-size: 0.9rem;
-    color: #003C58;
+    color: #003852;
 }
 
 .legenda-item {
@@ -311,7 +519,7 @@ tbody tr.aktif-baris {
 .simbol-garis-jalan {
     width: 18px;
     height: 0;
-    border-top: 3.5px solid #fbbf24;
+    border-top: 3.5px solid #e68b15;
     flex-shrink: 0;
 }
 
@@ -321,6 +529,46 @@ tbody tr.aktif-baris {
     border: 2px dashed #dc2626;
     background-color: rgba(239, 68, 68, 0.08);
     flex-shrink: 0;
+}
+
+.legenda-subjudul {
+    margin: 8px 0 6px;
+    padding-top: 6px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #003852;
+}
+
+.simbol-tematik {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+body.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+}
+
+.panel-resizer {
+    position: relative;
+    width: 6px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    background-color: transparent;
+    transition: background-color 0.15s ease;
+    z-index: 450;
+}
+
+.panel-resizer:hover,
+body.is-resizing .panel-resizer {
+    background-color: rgba(0, 60, 88, 0.28);
+}
+
+.workspace.panel-collapsed .panel-resizer {
+    display: none;
 }
 
 .sr-only {
@@ -335,24 +583,43 @@ tbody tr.aktif-baris {
     border: 0;
 }
 
-/* --- FOOTER --- */
-.site-footer {
-    background-color: #ffffff;
-    border-top: 1px solid #e2e8f0;
-    padding: 20px 16px;
-    margin-top: 28px;
-    text-align: center;
-    color: #475569;
-    font-size: 0.9rem;
-}
-
-@media (max-width: 640px) {
-    .header-inner {
-        flex-direction: column;
-        align-items: flex-start;
+/* --- RESPONSIF LAYAR KECIL (OVERLAY DRAWER) --- */
+@media (max-width: 768px) {
+    .subtitle {
+        display: none;
     }
 
     .brand h1 {
-        font-size: 1.35rem;
+        font-size: 1.05rem;
+    }
+
+    .map-floating-controls {
+        left: 12px;
+        top: 64px;
+    }
+
+    .side-panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 360px;
+        max-width: 88vw;
+        transform: translateX(0);
+        transition: transform 0.28s ease;
+    }
+
+    .workspace.panel-collapsed .side-panel {
+        display: flex;
+        width: 360px;
+        max-width: 88vw;
+        padding: 16px;
+        border-right-width: 1px;
+        transform: translateX(-100%);
+        pointer-events: none;
+    }
+
+    .panel-resizer {
+        display: none;
     }
 }
