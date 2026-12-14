@@ -38,6 +38,29 @@ const WARNA_TEMATIK_ATRIBUT = {
     }
 };
 
+const NAMA_ATRIBUT = {
+    JNS_JLN: "Jenis Jalan",
+    KAPASITAS: "Akses Kendaraan",
+    ARAH: "Arah",
+    PERKERASAN: "Perkerasan"
+};
+
+const LABEL_NILAI = {
+    JNS_JLN: { "Jalan Lain": "Jalan Lainnya", "-": "Belum Diklasifikasi" },
+    ARAH: { "0": "2 Arah", "1": "1 Arah" },
+    PERKERASAN: {
+        "Aspal, Corblock": "Aspal & Cor Blok",
+        "Aspal, Pavingblock": "Aspal & Paving Block",
+        "Corblock": "Cor Blok",
+        "Corblock, Paving": "Cor Blok & Paving Block",
+        "Pavingblock": "Paving Block"
+    }
+};
+
+function labelNilai(atribut, nilai) {
+    return LABEL_NILAI[atribut]?.[nilai] ?? nilai;
+}
+
 const PALET_CADANGAN = ["#0284c7", "#16a34a", "#b45309", "#9333ea", "#e11d48", "#0d9488"];
 
 const map = L.map("map", {
@@ -215,22 +238,22 @@ function renderLegendaPeta() {
                 ([nilai, warna]) =>
                     `<div class="legenda-item">` +
                         `<span class="simbol-tematik" style="background-color:${escapeHTML(warna)};" aria-hidden="true"></span>` +
-                        `<span>${escapeHTML(nilai)}</span>` +
+                        `<span>${escapeHTML(labelNilai(atributTematikAktif, nilai))}</span>` +
                     `</div>`
             )
             .join("");
 
         itemTematikHTML =
-            `<div class="legenda-subjudul">Tematik ${escapeHTML(atributTematikAktif)}</div>` +
+            `<div class="legenda-subjudul">Tematik ${escapeHTML(NAMA_ATRIBUT[atributTematikAktif])}</div>` +
             entri;
     }
 
     div.innerHTML = `
         <h3>Legenda</h3>
-        <div class="legenda-item">
+        ${itemTematikHTML ? "" : `<div class="legenda-item">
             <span class="simbol-garis-jalan" aria-hidden="true"></span>
             <span>Jaringan Jalan</span>
-        </div>
+        </div>`}
         <div class="legenda-item">
             <span class="simbol-garis-kelurahan" aria-hidden="true"></span>
             <span>Batas Kelurahan</span>
@@ -316,27 +339,8 @@ window.addEventListener("resize", () => {
 
 sinkronkanFloatingOpenPanel();
 
-const floatingFilterToggle = document.getElementById("floating-filter-toggle");
-const floatingFilterPopover = document.getElementById("floating-filter-popover");
 const filterAktifBadge = document.getElementById("filter-aktif-badge");
 const resetFilterAtributBtn = document.getElementById("reset-filter-atribut");
-
-floatingFilterToggle?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (!floatingFilterPopover) return;
-    const akanBuka = floatingFilterPopover.hidden;
-    floatingFilterPopover.hidden = !akanBuka;
-    floatingFilterToggle.setAttribute("aria-expanded", String(akanBuka));
-});
-
-document.addEventListener("click", (e) => {
-    if (!floatingFilterPopover || floatingFilterPopover.hidden) return;
-    const wrapper = document.getElementById("floating-filter-wrapper");
-    if (wrapper && !wrapper.contains(e.target)) {
-        floatingFilterPopover.hidden = true;
-        floatingFilterToggle?.setAttribute("aria-expanded", "false");
-    }
-});
 
 if (panelResizerEl && sidePanelEl && workspaceEl) {
     let sedangMenarik = false;
@@ -376,6 +380,7 @@ const selectJnsJln = document.getElementById("filter-jns-jln");
 const selectKapasitas = document.getElementById("filter-kapasitas");
 const selectArah = document.getElementById("filter-arah");
 const selectPerkerasan = document.getElementById("filter-perkerasan");
+const selectWarnai = document.getElementById("warnai-berdasarkan");
 const btnPrevHalaman = document.getElementById("btn-prev-halaman");
 const btnNextHalaman = document.getElementById("btn-next-halaman");
 const labelHalaman = document.getElementById("label-halaman");
@@ -436,11 +441,7 @@ function setInfoTabel(pesan, tipe = "info") {
 }
 
 function tentukanAtributTematikAktif() {
-    if (selectJnsJln?.value) return "JNS_JLN";
-    if (selectKapasitas?.value) return "KAPASITAS";
-    if (selectArah?.value) return "ARAH";
-    if (selectPerkerasan?.value) return "PERKERASAN";
-    return null;
+    return selectWarnai?.value || null;
 }
 
 function ambilNilaiAtributItem(item, namaAtribut) {
@@ -782,7 +783,7 @@ function renderHalamanTabel() {
 
     if (potongan.length === 0) {
         const trKosong = document.createElement("tr");
-        trKosong.innerHTML = `<td colspan="8">Tidak terdapat ruas jalan yang sesuai dengan kriteria filter.</td>`;
+        trKosong.innerHTML = `<td colspan="8">Tidak ada ruas yang cocok. Ubah kata kunci atau filter.</td>`;
         tabelBody.appendChild(trKosong);
     } else {
         const fragment = document.createDocumentFragment();
@@ -798,12 +799,12 @@ function renderHalamanTabel() {
             tr.innerHTML = `
                 <td>${escapeHTML(item.id)}</td>
                 <td>${escapeHTML(item.namaJln)}</td>
-                <td>${escapeHTML(item.jnsJln)}</td>
+                <td>${escapeHTML(labelNilai("JNS_JLN", item.jnsJln))}</td>
                 <td>${escapeHTML(item.mskmntrn)}</td>
                 <td>${escapeHTML(item.panjangM)}</td>
                 <td>${escapeHTML(item.kapasitas)}</td>
-                <td>${escapeHTML(item.perkerasan)}</td>
-                <td>${escapeHTML(item.arah)}</td>
+                <td>${escapeHTML(labelNilai("PERKERASAN", item.perkerasan))}</td>
+                <td>${escapeHTML(labelNilai("ARAH", item.arah))}</td>
             `;
 
             fragment.appendChild(tr);
@@ -822,20 +823,12 @@ function renderHalamanTabel() {
     }
 
     const adaFilterAktif = totalCocok !== semuaDataJalan.length;
-    const labelTematik = atributTematikAktif ? ` · Tematik: ${atributTematikAktif}` : "";
 
     if (totalCocok === 0) {
-        setInfoTabel(`Menampilkan 0 dari ${semuaDataJalan.length} entri ruas jalan.`, "peringatan");
-    } else if (!adaFilterAktif) {
-        setInfoTabel(
-            `Entri ${indeksAwal + 1}–${indeksAkhir} dari ${totalCocok} ruas jalan (total dataset: ${semuaDataJalan.length}).`,
-            "info"
-        );
+        setInfoTabel("Tidak ada ruas yang cocok.", "peringatan");
     } else {
-        setInfoTabel(
-            `Entri ${indeksAwal + 1}–${indeksAkhir} dari ${totalCocok} ruas jalan terfilter (total dataset: ${semuaDataJalan.length})${labelTematik}.`,
-            "info"
-        );
+        const keterangan = adaFilterAktif ? ` (difilter dari ${semuaDataJalan.length})` : "";
+        setInfoTabel(`Menampilkan ${indeksAwal + 1}–${indeksAkhir} dari ${totalCocok} ruas${keterangan}.`);
     }
 }
 
@@ -860,7 +853,7 @@ function terapkanFilter(kataKunci) {
     renderHalamanTabel();
 }
 
-[selectJnsJln, selectKapasitas, selectArah, selectPerkerasan].forEach((sel) => {
+[selectJnsJln, selectKapasitas, selectArah, selectPerkerasan, selectWarnai].forEach((sel) => {
     sel?.addEventListener("change", () => {
         terapkanFilter();
     });
@@ -871,6 +864,7 @@ resetFilterAtributBtn?.addEventListener("click", () => {
     if (selectKapasitas) selectKapasitas.value = "";
     if (selectArah) selectArah.value = "";
     if (selectPerkerasan) selectPerkerasan.value = "";
+    if (selectWarnai) selectWarnai.value = "";
     terapkanFilter();
 });
 
@@ -911,6 +905,7 @@ if (tombolResetCari && inputCariJalan) {
         if (selectKapasitas) selectKapasitas.value = "";
         if (selectArah) selectArah.value = "";
         if (selectPerkerasan) selectPerkerasan.value = "";
+        if (selectWarnai) selectWarnai.value = "";
         lepaskanPilihanJalan();
         terapkanFilter("");
         inputCariJalan.focus();
@@ -1024,12 +1019,12 @@ function muatJalanGeoJSON(url) {
                         `<div class="popup-jalan">` +
                             `<strong>${escapeHTML(namaJln)}</strong><br>` +
                             `ID: ${escapeHTML(idNilai)}<br>` +
-                            `JNS_JLN: ${escapeHTML(jnsJln)}<br>` +
-                            `MSKMNTRN: ${escapeHTML(mskmntrn)}<br>` +
-                            `PANJANG_M: ${escapeHTML(panjangM)}<br>` +
-                            `KAPASITAS: ${escapeHTML(kapasitas)}<br>` +
-                            `PERKERASAN: ${escapeHTML(perkerasan)}<br>` +
-                            `ARAH: ${escapeHTML(arah)}` +
+                            `Jenis Jalan: ${escapeHTML(labelNilai("JNS_JLN", jnsJln))}<br>` +
+                            `Kemantren: ${escapeHTML(mskmntrn)}<br>` +
+                            `Panjang: ${escapeHTML(panjangM)}${panjangM === "-" ? "" : " m"}<br>` +
+                            `Akses Kendaraan: ${escapeHTML(kapasitas)}<br>` +
+                            `Perkerasan: ${escapeHTML(labelNilai("PERKERASAN", perkerasan))}<br>` +
+                            `Arah: ${escapeHTML(labelNilai("ARAH", arah))}` +
                         `</div>`,
                         { maxWidth: 280 }
                     );
@@ -1053,7 +1048,10 @@ function muatJalanGeoJSON(url) {
                             panjangM,
                             kapasitas,
                             perkerasan,
-                            arah
+                            arah,
+                            labelNilai("JNS_JLN", jnsJln),
+                            labelNilai("PERKERASAN", perkerasan),
+                            labelNilai("ARAH", arah)
                         ].join(" ").toLowerCase()
                     };
 
@@ -1082,13 +1080,13 @@ function muatJalanGeoJSON(url) {
                 });
             }
 
-            setStatus(`Sumber data: jalan_kotajogja.geojson (${semuaDataJalan.length} ruas jalan terhimpun).`, "sukses");
+            setStatus(`${semuaDataJalan.length} ruas jalan · Survei lapangan 2026`, "sukses");
             terapkanFilter(inputCariJalan ? inputCariJalan.value : "");
         })
         .catch((err) => {
             console.error(err);
-            setStatus(`Gagal memuat data/jalan_kotajogja.geojson. Jalankan melalui local server (bukan file://). Detail: ${err.message}`, "error");
-            setInfoTabel("Data tabel tidak dapat ditampilkan karena berkas GeoJSON gagal dimuat.", "error");
+            setStatus(`Data jalan gagal dimuat. Buka lewat local server (bukan file://) dan periksa data/jalan_kotajogja.geojson. Detail: ${err.message}`, "error");
+            setInfoTabel("Tabel kosong karena data jalan gagal dimuat.", "error");
         });
 }
 
