@@ -7,7 +7,7 @@ const KOORDINAT_AWAL = [-7.7956, 110.3695];
 const ZOOM_AWAL = 14;
 const LEBAR_PANEL_MIN = 320;
 const LEBAR_PANEL_MAX = 760;
-const TOLERANSI_KLIK_JALAN_PX = 14;
+const TOLERANSI_KLIK_JALAN_PX = 8;
 
 const WARNA_TEMATIK_ATRIBUT = {
     JNS_JLN: {
@@ -19,7 +19,7 @@ const WARNA_TEMATIK_ATRIBUT = {
     },
     KAPASITAS: {
         "Mobil": "#1d4ed8",
-        "Motor": "#d97706",
+        "Motor": "#b45309",
         "Pedestrian": "#15803d"
     },
     ARAH: {
@@ -31,14 +31,14 @@ const WARNA_TEMATIK_ATRIBUT = {
         "Aspal, Corblock": "#475569",
         "Aspal, Pavingblock": "#57534e",
         "Corblock": "#b45309",
-        "Corblock, Paving": "#ca8a04",
-        "Pavingblock": "#eab308",
+        "Corblock, Paving": "#a16207",
+        "Pavingblock": "#d97706",
         "Baja": "#0369a1",
         "Tanpa Perkerasan": "#4d7c0f"
     }
 };
 
-const PALET_CADANGAN = ["#0284c7", "#16a34a", "#d97706", "#9333ea", "#e11d48", "#0d9488"];
+const PALET_CADANGAN = ["#0284c7", "#16a34a", "#b45309", "#9333ea", "#e11d48", "#0d9488"];
 
 const map = L.map("map", {
     preferCanvas: true,
@@ -355,7 +355,7 @@ let semuaDataJalan = [];
 let dataTersaring = [];
 let daftarKelurahanLayer = [];
 let halamanAktif = 1;
-let idFiturAktif = null;
+let kunciFiturAktif = null;
 let layerTerpilih = null;
 let timerFilter = null;
 
@@ -476,13 +476,10 @@ function setStyleHighlight(layer) {
 }
 
 function setInteraksiItem(item, aktif) {
-    if (item.hitLayer && item.hitLayer._path) {
-        item.hitLayer._path.style.pointerEvents = aktif ? "auto" : "none";
-    }
     if (item.layer && item.layer._path) {
         item.layer._path.style.pointerEvents = aktif ? "auto" : "none";
     }
-    if (!aktif && item.layer.isPopupOpen && item.layer.isPopupOpen()) {
+    if (!aktif && item.layer?.isPopupOpen && item.layer.isPopupOpen()) {
         item.layer.closePopup();
     }
 }
@@ -535,7 +532,7 @@ function lepaskanPilihanJalan() {
         setStyleNormal(layerTerpilih, cocokSebelumnya, warnaSebelumnya);
         layerTerpilih = null;
     }
-    idFiturAktif = null;
+    kunciFiturAktif = null;
     if (tabelBody) {
         tabelBody.querySelectorAll("tr.aktif-baris").forEach((tr) => {
             tr.classList.remove("aktif-baris");
@@ -543,7 +540,6 @@ function lepaskanPilihanJalan() {
     }
 }
 
-// Menghitung jarak titik klik ke segmen garis di ruang piksel layar
 function jarakTitikKeSegmenPx(titikPx, aPx, bPx) {
     const dx = bPx.x - aPx.x;
     const dy = bPx.y - aPx.y;
@@ -617,8 +613,8 @@ function pilihDanBukaPopupJalan(itemData, latlng) {
     if (!itemData || !itemData.layer) return;
     pilihLayerJalan(itemData.layer);
 
-    idFiturAktif = String(itemData.id);
-    const posisi = dataTersaring.findIndex((d) => String(d.id) === idFiturAktif);
+    kunciFiturAktif = itemData.rowKey;
+    const posisi = dataTersaring.findIndex((d) => d.rowKey === kunciFiturAktif);
     if (posisi >= 0) {
         halamanAktif = Math.floor(posisi / UKURAN_HALAMAN) + 1;
     }
@@ -635,15 +631,25 @@ function pilihDanBukaPopupJalan(itemData, latlng) {
 }
 
 function titikDiDalamRing(titik, ring) {
+    if (!Array.isArray(ring) || ring.length < 3) return false;
+    const px = Number(titik?.lng);
+    const py = Number(titik?.lat);
+    if (!Number.isFinite(px) || !Number.isFinite(py)) return false;
+
     let diDalam = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const xi = ring[i][0];
-        const yi = ring[i][1];
-        const xj = ring[j][0];
-        const yj = ring[j][1];
+        const ptI = ring[i];
+        const ptJ = ring[j];
+        if (!Array.isArray(ptI) || !Array.isArray(ptJ)) continue;
 
-        const bersinggungan = ((yi > titik.lat) !== (yj > titik.lat)) &&
-            (titik.lng < ((xj - xi) * (titik.lat - yi)) / ((yj - yi) || 1e-12) + xi);
+        const xi = Number(ptI[0]);
+        const yi = Number(ptI[1]);
+        const xj = Number(ptJ[0]);
+        const yj = Number(ptJ[1]);
+        if (![xi, yi, xj, yj].every(Number.isFinite)) continue;
+
+        const bersinggungan = ((yi > py) !== (yj > py)) &&
+            (px < ((xj - xi) * (py - yi)) / ((yj - yi) || 1e-12) + xi);
         if (bersinggungan) diDalam = !diDalam;
     }
     return diDalam;
@@ -652,7 +658,7 @@ function titikDiDalamRing(titik, ring) {
 function titikDiDalamPolygonGeoJSON(latlng, geometry) {
     if (!geometry) return false;
     const { type, coordinates } = geometry;
-    if (!coordinates) return false;
+    if (!Array.isArray(coordinates)) return false;
 
     if (type === "Polygon") {
         if (!coordinates.length) return false;
@@ -665,7 +671,7 @@ function titikDiDalamPolygonGeoJSON(latlng, geometry) {
 
     if (type === "MultiPolygon") {
         return coordinates.some((poly) => {
-            if (!poly.length) return false;
+            if (!Array.isArray(poly) || !poly.length) return false;
             if (!titikDiDalamRing(latlng, poly[0])) return false;
             for (let i = 1; i < poly.length; i += 1) {
                 if (titikDiDalamRing(latlng, poly[i])) return false;
@@ -754,8 +760,9 @@ function renderHalamanTabel() {
         potongan.forEach((item) => {
             const tr = document.createElement("tr");
             tr.style.cursor = "pointer";
+            tr.dataset.rowKey = item.rowKey;
             tr.dataset.id = String(item.id);
-            if (item.id === idFiturAktif) {
+            if (item.rowKey === kunciFiturAktif) {
                 tr.classList.add("aktif-baris");
             }
 
@@ -841,16 +848,16 @@ resetFilterAtributBtn?.addEventListener("click", () => {
 if (tabelBody) {
     tabelBody.addEventListener("click", (event) => {
         const baris = event.target.closest("tr");
-        if (!baris || !baris.dataset.id) return;
+        if (!baris || !baris.dataset.rowKey) return;
 
-        const idDipilih = String(baris.dataset.id);
-        idFiturAktif = idDipilih;
+        const kunciDipilih = baris.dataset.rowKey;
+        kunciFiturAktif = kunciDipilih;
 
         tabelBody.querySelectorAll("tr").forEach((tr) => {
-            tr.classList.toggle("aktif-baris", String(tr.dataset.id) === idDipilih);
+            tr.classList.toggle("aktif-baris", tr.dataset.rowKey === kunciDipilih);
         });
 
-        const itemCocok = semuaDataJalan.find((d) => String(d.id) === idDipilih);
+        const itemCocok = semuaDataJalan.find((d) => d.rowKey === kunciDipilih);
         if (itemCocok) {
             fokusKeLayer(itemCocok.layer);
         }
@@ -975,6 +982,7 @@ function muatJalanGeoJSON(url) {
                     const props = feature.properties || {};
 
                     const idNilai = bersihkanNilai(props.ID ?? props.id, String(nomorUrut));
+                    const rowKey = `${nomorUrut}::${idNilai}`;
                     const namaJln = bersihkanNilai(props.NAMA_JLN ?? props.nama_jln);
                     const jnsJln = bersihkanNilai(props.JNS_JLN ?? props.jns_jln);
                     const mskmntrn = bersihkanNilai(props.MSKMNTRN ?? props.mskmntrn);
@@ -998,6 +1006,7 @@ function muatJalanGeoJSON(url) {
                     );
 
                     const itemData = {
+                        rowKey,
                         id: idNilai,
                         namaJln,
                         jnsJln,
@@ -1007,7 +1016,6 @@ function muatJalanGeoJSON(url) {
                         perkerasan,
                         arah,
                         layer,
-                        hitLayer: null,
                         teksCari: [
                             idNilai,
                             namaJln,
