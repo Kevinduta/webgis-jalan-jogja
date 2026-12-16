@@ -531,12 +531,14 @@ function sinkronkanStyleLayerDenganFilter(setCocok) {
         setInteraksiItem(item, cocok);
     });
 
-    const adaFilterDropdown = Boolean(
-        selectJnsJln?.value || selectKapasitas?.value || selectArah?.value || selectPerkerasan?.value
-    );
-    if (filterAktifBadge) {
-        filterAktifBadge.hidden = !adaFilterDropdown;
-    }
+    const adaPencarianTeks = Boolean(inputCariJalan?.value?.trim());
+        const adaModeTematik = Boolean(selectWarnai?.value);
+        const adaFilterDropdown = Boolean(
+            selectJnsJln?.value || selectKapasitas?.value || selectArah?.value || selectPerkerasan?.value
+        );
+        if (filterAktifBadge) {
+            filterAktifBadge.hidden = !(adaFilterDropdown || adaPencarianTeks || adaModeTematik);
+        }
 
     renderLegendaPeta();
 }
@@ -1029,6 +1031,14 @@ function muatJalanGeoJSON(url) {
                         { maxWidth: 280 }
                     );
 
+                    const perkerasanLabel = labelNilai("PERKERASAN", perkerasan);
+                    const varianPerkerasan = [
+                        perkerasan,
+                        perkerasanLabel,
+                        perkerasan.replace(/\s+/g, ""),
+                        perkerasanLabel.replace(/\s+/g, "")
+                    ];
+
                     const itemData = {
                         rowKey,
                         id: idNilai,
@@ -1047,10 +1057,9 @@ function muatJalanGeoJSON(url) {
                             mskmntrn,
                             panjangM,
                             kapasitas,
-                            perkerasan,
+                            ...varianPerkerasan,
                             arah,
                             labelNilai("JNS_JLN", jnsJln),
-                            labelNilai("PERKERASAN", perkerasan),
                             labelNilai("ARAH", arah)
                         ].join(" ").toLowerCase()
                     };

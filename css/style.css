@@ -585,25 +585,45 @@ body.is-resizing .panel-resizer {
         font-size: 1.05rem;
     }
 
+    /* Geser tombol floating ke kanan atas agar tidak menabrak zoom & reset view */
     .map-floating-controls {
-        left: 12px;
-        top: 64px;
+        top: 12px;
+        right: 62px;
+        left: auto;
     }
 
+    /* Kecilkan legenda & koordinat agar tidak saling tindih di bawah */
+    .legenda-peta {
+        max-width: 155px;
+        padding: 8px 10px;
+        font-size: 0.76rem;
+    }
+
+    .koordinat-peta {
+        font-size: 0.68rem;
+        padding: 3px 6px;
+    }
+
+    .leaflet-control-scale-line {
+        font-size: 0.68rem;
+    }
+
+    /* Pastikan drawer panel tampil di atas peta saat terbuka */
     .side-panel {
         position: absolute;
         top: 0;
         left: 0;
         bottom: 0;
-        width: 360px;
+        width: 340px;
         max-width: 88vw;
+        z-index: 800;
         transform: translateX(0);
         transition: transform 0.28s ease;
     }
 
     .workspace.panel-collapsed .side-panel {
         display: flex;
-        width: 360px;
+        width: 340px;
         max-width: 88vw;
         padding: 16px;
         border-right-width: 1px;
