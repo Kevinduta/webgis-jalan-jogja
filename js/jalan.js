@@ -131,6 +131,8 @@ koordinatControl.onAdd = function () {
 koordinatControl.addTo(map);
 
 let boundsJalanTerakhir = null;
+let frameKursor = null;
+let posisiKursor = null;
 const mapContainerEl = map.getContainer();
 
 function perbaruiCursorPeta(latlng) {
@@ -147,7 +149,14 @@ map.on("mousemove", (e) => {
     if (el) {
         el.textContent = `Lat: ${e.latlng.lat.toFixed(6)} | Lng: ${e.latlng.lng.toFixed(6)}`;
     }
-    perbaruiCursorPeta(e.latlng);
+    // Maksimal satu pencarian ruas per frame, dan tidak saat peta digeser
+    posisiKursor = e.latlng;
+    if (!frameKursor) {
+        frameKursor = requestAnimationFrame(() => {
+            frameKursor = null;
+            if (!map.dragging.moving()) perbaruiCursorPeta(posisiKursor);
+        });
+    }
 });
 
 map.on("mouseout", () => {
@@ -160,12 +169,6 @@ map.on("movestart", () => {
     if (mapContainerEl) {
         mapContainerEl.style.cursor = "";
     }
-    semuaDataJalan.forEach((item) => {
-        if (item.layer && item.layer !== layerTerpilih) {
-            const cocok = dataTersaring.includes(item);
-            setStyleNormal(item.layer, cocok, getWarnaDasarItem(item));
-        }
-    });
 });
 
 function zoomKeSeluruhLayer() {
@@ -619,8 +622,15 @@ function cariRuasJalanTerdekat(latlng, maksJarakPx = TOLERANSI_KLIK_JALAN_PX) {
     let terbaik = null;
     let jarakTerbaik = maksJarakPx;
 
+    const p = map.latLngToLayerPoint(latlng);
+    const kotak = L.latLngBounds(
+        map.layerPointToLatLng(p.subtract([maksJarakPx, maksJarakPx])),
+        map.layerPointToLatLng(p.add([maksJarakPx, maksJarakPx]))
+    );
+
     dataTersaring.forEach((item) => {
-        if (!item.layer) return;
+        // Lewati ruas yang jauh dari kursor sebelum menghitung per segmen
+        if (!item.layer || !item.layer.getBounds().intersects(kotak)) return;
         if (typeof item.layer.eachLayer === "function") {
             item.layer.eachLayer((subLayer) => {
                 const d = jarakLayerGarisKeLatLngPx(subLayer, latlng);
@@ -853,6 +863,7 @@ function terapkanFilter(kataKunci) {
     sinkronkanStyleLayerDenganFilter(new Set(dataTersaring));
     halamanAktif = 1;
     renderHalamanTabel();
+    document.dispatchEvent(new Event("filterberubah"));
 }
 
 [selectJnsJln, selectKapasitas, selectArah, selectPerkerasan, selectWarnai].forEach((sel) => {
@@ -1012,7 +1023,10 @@ function muatJalanGeoJSON(url) {
                     const namaJln = bersihkanNilai(props.NAMA_JLN ?? props.nama_jln);
                     const jnsJln = bersihkanNilai(props.JNS_JLN ?? props.jns_jln);
                     const mskmntrn = bersihkanNilai(props.MSKMNTRN ?? props.mskmntrn);
-                    const panjangM = bersihkanNilai(props.PANJANG_M ?? props.panjang_m);
+                    const panjangSurvei = Number(props.PANJANG_M ?? props.panjang_m);
+                    const panjangM = panjangSurvei > 0
+                        ? String(panjangSurvei)
+                        : turf.length(feature, { units: "meters" }).toFixed(1);
                     const kapasitas = bersihkanNilai(props.KAPASITAS ?? props.kapasitas);
                     const perkerasan = bersihkanNilai(props.PERKERASAN ?? props.perkerasan);
                     const arah = formatArah(props.ARAH ?? props.arah);

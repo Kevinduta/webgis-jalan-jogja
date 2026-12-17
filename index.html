@@ -119,6 +119,20 @@
                 <button type="button" id="reset-filter-atribut" class="popover-reset-btn">Reset filter</button>
             </details>
 
+            <details class="panel-filter" id="panel-analisis">
+                <summary>Analisis per kelurahan</summary>
+                <label for="metrik" class="filter-label">Indikator (mengikuti filter aktif)</label>
+                <select id="metrik" class="filter-select">
+                    <option value="jumlah">Jumlah ruas</option>
+                    <option value="km">Panjang jalan (km)</option>
+                    <option value="kepadatan">Kepadatan jalan (km/km²)</option>
+                    <option value="mobil">Akses mobil (% panjang)</option>
+                    <option value="tanpaNama">Ruas belum bernama (%)</option>
+                </select>
+                <div id="hasil-analisis" class="hasil-analisis" aria-live="polite"></div>
+                <button type="button" id="unduh-csv" class="popover-reset-btn">Unduh CSV</button>
+            </details>
+
             <p id="status-data" class="meta-dataset info">Memuat data jalan…</p>
             <p id="info-tabel" class="meta-ringkas">Menyiapkan tabel...</p>
 
@@ -182,6 +196,8 @@
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
             crossorigin="">
     </script>
+    <script src="https://unpkg.com/@turf/turf@7.2.0/turf.min.js"></script>
     <script src="js/jalan.js"></script>
+    <script src="js/analisis.js"></script>
 </body>
 </html>

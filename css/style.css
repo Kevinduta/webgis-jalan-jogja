@@ -635,3 +635,19 @@ body.is-resizing .panel-resizer {
         display: none;
     }
 }
+
+/* --- PENYEGARAN VISUAL --- */
+.site-header { background: #003852; padding: 8px 20px; box-shadow: none; border-bottom: 3px solid #003852; }
+.eyebrow { text-transform: none; letter-spacing: 0; }
+.subtitle { display: none; }
+.panel-filter { background: #f8fafc; border-radius: 8px; }
+th, td { padding: 6px 10px; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even):not(.aktif-baris):not(:hover) { background: #f8fafc; }
+th:nth-child(2), td:nth-child(2) { position: sticky; left: 0; background: #fff; }
+th:nth-child(2) { z-index: 2; background: #f0f7fa; }
+.hasil-analisis { max-height: 30vh; overflow-y: auto; margin: 8px 0; font-size: 0.8rem; }
+.baris-analisis {
+    display: flex; justify-content: space-between; width: 100%; padding: 4px 8px; margin-bottom: 2px;
+    border: 0; border-radius: 4px; font: inherit; cursor: pointer;
+    background: linear-gradient(90deg, #cde7f5 var(--porsi), transparent var(--porsi));
+}
