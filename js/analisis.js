@@ -6,6 +6,7 @@ map.createPane("paneAnalisis").style.zIndex = 390;
 const layerAnalisis = L.layerGroup().addTo(map);
 let wilayah = null;
 let baris = [];
+let praStatus = "belum"; // belum | jalan | selesai
 
 function siapkanWilayah() {
     wilayah ??= daftarKelurahanLayer.map(({ feature }) => ({
@@ -31,14 +32,39 @@ function cariWilayah(item) {
     return item.wilayah;
 }
 
+// Penentuan kelurahan per ruas dikerjakan bertahap di latar belakang
+// (potongan ~12 ms) sehingga UI tidak membeku dan hasilnya sudah siap saat panel dibuka.
+function praHitungWilayah() {
+    if (praStatus !== "belum" || !daftarKelurahanLayer.length || !semuaDataJalan.length) return;
+    praStatus = "jalan";
+    siapkanWilayah();
+    let i = 0;
+    const lanjut = () => {
+        const batas = performance.now() + 12;
+        while (i < semuaDataJalan.length && performance.now() < batas) cariWilayah(semuaDataJalan[i++]);
+        if (i < semuaDataJalan.length) {
+            if (panelAnalisis.open) hasilAnalisis.textContent = `Menyiapkan analisis… ${Math.round((i / semuaDataJalan.length) * 100)}%`;
+            setTimeout(lanjut, 0);
+        } else {
+            praStatus = "selesai";
+            jalankanAnalisis();
+        }
+    };
+    setTimeout(lanjut, 0);
+}
+
 function jalankanAnalisis() {
     layerAnalisis.clearLayers();
     if (!panelAnalisis.open) return;
     if (!daftarKelurahanLayer.length || !semuaDataJalan.length) {
-        hasilAnalisis.textContent = "Data belum selesai dimuat. Tutup lalu buka lagi bagian ini.";
+        hasilAnalisis.textContent = "Data masih dimuat. Hasil muncul otomatis setelah selesai.";
         return;
     }
-    siapkanWilayah();
+    if (praStatus !== "selesai") {
+        hasilAnalisis.textContent = "Menyiapkan analisis…";
+        praHitungWilayah();
+        return;
+    }
     const rekap = new Map(wilayah.map((w) => [w, { w, jumlah: 0, km: 0, kmMobil: 0, kosong: 0 }]));
     let luar = 0;
     dataTersaring.forEach((item) => {
@@ -79,6 +105,10 @@ hasilAnalisis.addEventListener("click", (e) => {
 panelAnalisis.addEventListener("toggle", jalankanAnalisis);
 selectMetrik.addEventListener("change", jalankanAnalisis);
 document.addEventListener("filterberubah", jalankanAnalisis);
+document.addEventListener("datasiap", () => {
+    if (daftarKelurahanLayer.length && semuaDataJalan.length) praHitungWilayah();
+    else if (panelAnalisis.open) jalankanAnalisis();
+});
 
 document.getElementById("unduh-csv").addEventListener("click", () => {
     if (!baris.length) return;
