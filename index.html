@@ -6,30 +6,46 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
           crossorigin="">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <title>WebGIS Jaringan Jalan Kota Yogyakarta</title>
 </head>
 <body class="webgis-app">
     <header class="site-header">
-        <div class="brand">
-            <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
-                <path d="M3 21 L11 12 L16 16 L25 6" fill="none" stroke="#e8700a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M11 12 L12 3" fill="none" stroke="#9fc3d6" stroke-width="2" stroke-linecap="round"/>
-                <path d="M16 16 L19 25" fill="none" stroke="#9fc3d6" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <h1>Jaringan Jalan Kota Yogyakarta</h1>
+        <div class="header-inner">
+            <div class="brand">
+                <span class="eyebrow">Sistem Informasi Geografis &bull; Kota Yogyakarta</span>
+                <h1>Jaringan Jalan Kota Yogyakarta</h1>
+                <p class="subtitle">Data ruas jalan hasil survei lapangan 2026</p>
+            </div>
+            <div class="header-actions">
+                <button
+                    type="button"
+                    id="toggle-panel-btn"
+                    class="toggle-panel-btn"
+                    aria-expanded="true"
+                    aria-controls="panel-atribut"
+                >
+                    <span class="toggle-icon" aria-hidden="true">&#9776;</span>
+                    <span id="toggle-panel-label">Sembunyikan Panel</span>
+                </button>
+            </div>
         </div>
-        <p class="subtitle">Survei lapangan 2026</p>
     </header>
 
-    <div class="workspace" id="workspace">
+    <div class="workspace">
         <aside id="panel-atribut" class="side-panel" aria-label="Panel pencarian dan tabel atribut ruas jalan">
             <div class="side-panel-header">
-                <h2>Ruas jalan</h2>
-                <p class="panel-hint">Cari ruas, lalu klik barisnya untuk melihat lokasinya di peta.</p>
+                <div>
+                    <h2>Atribut Ruas Jalan</h2>
+                    <p class="panel-hint">Cari ruas jalan, lalu klik barisnya untuk melihat lokasi di peta.</p>
+                </div>
+                <button
+                    type="button"
+                    id="tutup-panel-btn"
+                    class="icon-close-btn"
+                    aria-label="Tutup panel atribut"
+                    title="Sembunyikan panel"
+                >&times;</button>
             </div>
 
             <div class="map-toolbar">
@@ -38,14 +54,14 @@
                     type="search"
                     id="cari-jalan"
                     class="map-search-input"
-                    placeholder="Cari nama jalan, ID, atau jenis"
+                    placeholder="Cari nama jalan, ID, atau jenis…"
                     autocomplete="off"
                 >
                 <button type="button" id="reset-cari-jalan" class="map-search-reset">Reset</button>
             </div>
 
             <details class="panel-filter">
-                <summary>Filter &amp; tematik <span id="filter-aktif-badge" class="filter-badge" hidden>0 aktif</span></summary>
+                <summary>Filter &amp; Tematik <span id="filter-aktif-badge" class="filter-badge" hidden>Aktif</span></summary>
                 <div class="filter-grid">
                     <div class="filter-field">
                         <label for="filter-jns-jln" class="filter-label">Jenis Jalan</label>
@@ -154,28 +170,25 @@
             class="panel-resizer"
             role="separator"
             aria-orientation="vertical"
-            aria-label="Ubah lebar panel"
-            aria-valuemin="320"
-            aria-valuemax="760"
-            aria-valuenow="440"
-            tabindex="0"
+            aria-label="Ubah lebar panel atribut"
             title="Tarik untuk mengubah lebar panel"
         ></div>
 
-        <button
-            type="button"
-            id="toggle-panel-btn"
-            class="panel-handle"
-            aria-expanded="true"
-            aria-controls="panel-atribut"
-            aria-label="Sembunyikan panel"
-            title="Sembunyikan panel"
-        >
-            <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M7 1.5 L3 5 L7 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-
         <main id="map-stage" class="map-stage" aria-label="Peta jaringan jalan">
             <div id="map"></div>
+
+            <div class="map-floating-controls">
+                <button
+                    type="button"
+                    id="floating-open-panel-btn"
+                    class="floating-pill-btn floating-open-panel"
+                    aria-controls="panel-atribut"
+                    title="Buka panel atribut dan tabel"
+                >
+                    <span>&#9776;</span>
+                    <span>Panel Atribut</span>
+                </button>
+            </div>
         </main>
     </div>
 
