@@ -31,7 +31,10 @@ function cariWilayah(item) {
     return item.wilayah;
 }
 
-function jalankanAnalisis() {
+let giliran = 0;
+
+async function jalankanAnalisis() {
+    const ini = ++giliran;
     layerAnalisis.clearLayers();
     if (!panelAnalisis.open) return;
     if (!daftarKelurahanLayer.length || !semuaDataJalan.length) {
@@ -41,7 +44,18 @@ function jalankanAnalisis() {
     siapkanWilayah();
     const rekap = new Map(wilayah.map((w) => [w, { w, jumlah: 0, km: 0, kmMobil: 0, kosong: 0 }]));
     let luar = 0;
-    dataTersaring.forEach((item) => {
+    const daftar = dataTersaring;
+    // Hitung bertahap supaya layar tidak membeku
+    for (let i = 0; i < daftar.length; i += 400) {
+        daftar.slice(i, i + 400).forEach(cariWilayah);
+        if (daftar[i + 400]) {
+            hasilAnalisis.textContent = `Menghitung… ${Math.round((i / daftar.length) * 100)}%`;
+            await new Promise((selesai) => setTimeout(selesai));
+            if (ini !== giliran) return;
+        }
+    }
+    layerAnalisis.clearLayers();
+    daftar.forEach((item) => {
         const r = rekap.get(cariWilayah(item));
         if (!r) { luar += 1; return; }
         r.jumlah += 1;

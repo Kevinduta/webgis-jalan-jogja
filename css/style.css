@@ -1,3 +1,13 @@
+:root {
+    --utama: #003852;
+    --garis: #d5dde3;
+    --lembut: #f4f7f9;
+    --sorot: #e3f0f7;
+    --teks: #1e293b;
+    --redup: #526173;
+    --jalan: #e68b15;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -11,9 +21,9 @@ body {
 body.webgis-app {
     display: flex;
     flex-direction: column;
-    font-family: "Segoe UI", sans-serif;
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
     background-color: #f2f6f9;
-    color: #1e293b;
+    color: var(--teks);
     line-height: 1.5;
     overflow: hidden;
 }
@@ -21,10 +31,10 @@ body.webgis-app {
 /* --- HEADER RINGKAS --- */
 .site-header {
     flex-shrink: 0;
-    background: linear-gradient(125deg, #003852 0%, #003C58 55%, #043F5C 100%);
-    color: #ffffff;
-    padding: 12px 20px;
-    box-shadow: 0 4px 16px rgba(0, 56, 82, 0.2);
+    background: var(--utama);
+    color: #fff;
+    padding: 9px 16px;
+    border-bottom: 3px solid var(--jalan);
     z-index: 500;
 }
 
@@ -36,26 +46,9 @@ body.webgis-app {
     gap: 16px;
 }
 
-.eyebrow {
-    display: inline-block;
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #bae6fd;
-    margin-bottom: 2px;
-}
-
-.brand h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    line-height: 1.2;
-}
-
-.subtitle {
-    margin: 2px 0 0;
-    font-size: 0.82rem;
-    color: #e0f2fe;
-}
+.brand { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; }
+.brand h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.subtitle { margin: 0; font-size: 0.8rem; color: #b8d4e3; }
 
 .toggle-panel-btn {
     display: inline-flex;
@@ -63,7 +56,7 @@ body.webgis-app {
     gap: 8px;
     padding: 8px 14px;
     border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 999px;
+    border-radius: 6px;
     background-color: rgba(255, 255, 255, 0.14);
     color: #ffffff;
     font-size: 0.86rem;
@@ -95,7 +88,7 @@ body.webgis-app {
     height: 100%;
     flex-shrink: 0;
     background-color: #ffffff;
-    border-right: 1px solid #cbd5e1;
+    border-right: 1px solid var(--garis);
     box-shadow: 6px 0 24px rgba(0, 56, 82, 0.08);
     display: flex;
     flex-direction: column;
@@ -119,22 +112,22 @@ body.webgis-app {
 .side-panel-header h2 {
     margin: 0;
     font-size: 1.08rem;
-    color: #003C58;
+    color: var(--utama);
 }
 
 .panel-hint {
     margin: 2px 0 0;
     font-size: 0.82rem;
-    color: #475569;
+    color: var(--redup);
 }
 
 .icon-close-btn {
     width: 32px;
     height: 32px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--garis);
     border-radius: 6px;
-    background-color: #f8fafc;
-    color: #003852;
+    background-color: var(--lembut);
+    color: var(--utama);
     font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
@@ -143,7 +136,7 @@ body.webgis-app {
 
 .icon-close-btn:hover,
 .icon-close-btn:focus-visible {
-    background-color: #e6f2f8;
+    background-color: var(--sorot);
 }
 
 .map-stage {
@@ -156,57 +149,13 @@ body.webgis-app {
 #map {
     width: 100%;
     height: 100%;
-    background-color: #e2e8f0;
-}
-
-/* --- FLOATING PILLS DI ATAS PETA --- */
-.map-floating-controls {
-    position: absolute;
-    top: 12px;
-    left: 60px;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    z-index: 650;
-    pointer-events: none;
-}
-
-.map-floating-controls > * {
-    pointer-events: auto;
-}
-
-.floating-pill-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 13px;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.96);
-    color: #003852;
-    font-size: 0.82rem;
-    font-weight: 600;
-    font-family: inherit;
-    box-shadow: 0 3px 12px rgba(0, 56, 82, 0.16);
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.floating-pill-btn[hidden] {
-    display: none;
-}
-
-.floating-pill-btn:hover,
-.floating-pill-btn:focus-visible {
-    background-color: #e6f2f8;
-    outline: 2px solid #003C58;
-    outline-offset: 1px;
+    background-color: var(--garis);
 }
 
 .filter-badge {
     padding: 1px 6px;
-    border-radius: 999px;
-    background-color: #003C58;
+    border-radius: 6px;
+    background-color: var(--utama);
     color: #ffffff;
     font-size: 0.7rem;
     font-weight: 600;
@@ -216,7 +165,7 @@ body.webgis-app {
     flex-shrink: 0;
     margin-bottom: 10px;
     padding: 8px 10px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--garis);
     border-radius: 6px;
 }
 
@@ -224,7 +173,7 @@ body.webgis-app {
     cursor: pointer;
     font-size: 0.84rem;
     font-weight: 600;
-    color: #003852;
+    color: var(--utama);
 }
 
 .filter-grid {
@@ -259,25 +208,25 @@ body.webgis-app {
 .filter-label {
     font-size: 0.72rem;
     font-weight: 600;
-    color: #003852;
+    color: var(--utama);
     letter-spacing: 0.02em;
 }
 
 .filter-select {
     width: 100%;
     padding: 6px 8px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--garis);
     border-radius: 6px;
-    background-color: #f8fafc;
-    color: #1e293b;
+    background-color: var(--lembut);
+    color: var(--teks);
     font-size: 0.82rem;
     font-family: inherit;
 }
 
 .filter-select:focus-visible {
-    outline: 2px solid #003C58;
+    outline: 2px solid var(--utama);
     outline-offset: 1px;
-    border-color: #003C58;
+    border-color: var(--utama);
 }
 
 /* --- TABEL & PAGINASI --- */
@@ -286,7 +235,7 @@ body.webgis-app {
     min-height: 180px;
     width: 100%;
     overflow: auto;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--garis);
     border-radius: 6px;
 }
 
@@ -298,7 +247,7 @@ table {
 
 th, td {
     padding: 8px 10px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--garis);
     text-align: left;
     white-space: nowrap;
 }
@@ -307,18 +256,18 @@ th {
     position: sticky;
     top: 0;
     background-color: #f0f7fa;
-    color: #003852;
+    color: var(--utama);
     font-weight: 600;
     z-index: 1;
 }
 
 tbody tr:hover {
-    background-color: #e6f2f8;
+    background-color: var(--sorot);
 }
 
 tbody tr.aktif-baris {
     background-color: #cde7f5;
-    color: #003852;
+    color: var(--utama);
     font-weight: 600;
 }
 
@@ -328,15 +277,15 @@ tbody tr.aktif-baris {
     padding: 8px 12px;
     border-radius: 6px;
     font-size: 0.82rem;
-    border-left: 4px solid #64748b;
+    border-left: 4px solid var(--redup);
     background-color: #f1f5f9;
     color: #334155;
 }
 
 .status-peta.info {
-    background-color: #e6f2f8;
-    color: #003852;
-    border-left-color: #003C58;
+    background-color: var(--sorot);
+    color: var(--utama);
+    border-left-color: var(--utama);
 }
 
 .status-peta.sukses {
@@ -361,18 +310,18 @@ tbody tr.aktif-baris {
 .meta-ringkas {
     margin: 0 0 6px;
     font-size: 0.78rem;
-    color: #475569;
+    color: var(--redup);
     line-height: 1.35;
 }
 
 .meta-dataset.sukses {
-    color: #003852;
+    color: var(--utama);
     font-weight: 500;
 }
 
 .meta-ringkas {
     margin-bottom: 8px;
-    color: #64748b;
+    color: var(--redup);
 }
 
 .popup-jalan {
@@ -389,25 +338,25 @@ tbody tr.aktif-baris {
     flex: 1;
     min-width: 0;
     padding: 8px 10px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--garis);
     border-radius: 6px;
     font-size: 0.88rem;
     font-family: inherit;
-    color: #1e293b;
+    color: var(--teks);
 }
 
 .map-search-input:focus-visible {
-    outline: 2px solid #003C58;
+    outline: 2px solid var(--utama);
     outline-offset: 1px;
-    border-color: #003C58;
+    border-color: var(--utama);
 }
 
 .map-search-reset {
     padding: 8px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--garis);
     border-radius: 6px;
-    background-color: #f8fafc;
-    color: #003852;
+    background-color: var(--lembut);
+    color: var(--utama);
     font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
@@ -416,7 +365,7 @@ tbody tr.aktif-baris {
 
 .map-search-reset:hover:not(:disabled),
 .map-search-reset:focus-visible:not(:disabled) {
-    background-color: #e2e8f0;
+    background-color: var(--garis);
 }
 
 .map-search-reset:disabled {
@@ -441,10 +390,10 @@ tbody tr.aktif-baris {
 .panel-footer {
     margin-top: 12px;
     padding-top: 10px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--garis);
     text-align: center;
     font-size: 0.78rem;
-    color: #64748b;
+    color: var(--redup);
 }
 
 .panel-footer p {
@@ -459,15 +408,15 @@ tbody tr.aktif-baris {
     height: 34px;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #003C58;
+    color: var(--utama);
     background-color: #ffffff;
     text-decoration: none;
 }
 
 .reset-view-btn:hover,
 .reset-view-btn:focus-visible {
-    background-color: #e6f2f8;
-    color: #003852;
+    background-color: var(--sorot);
+    color: var(--utama);
 }
 
 .koordinat-peta {
@@ -477,7 +426,7 @@ tbody tr.aktif-baris {
     box-shadow: 0 1px 5px rgba(0, 56, 82, 0.16);
     font-family: Consolas, monospace;
     font-size: 0.78rem;
-    color: #003852;
+    color: var(--utama);
     margin-bottom: 4px;
 }
 
@@ -488,13 +437,13 @@ tbody tr.aktif-baris {
     box-shadow: 0 2px 8px rgba(0, 56, 82, 0.16);
     font-size: 0.85rem;
     line-height: 1.4;
-    color: #1e293b;
+    color: var(--teks);
 }
 
 .legenda-peta h3 {
     margin: 0 0 8px;
     font-size: 0.9rem;
-    color: #003852;
+    color: var(--utama);
 }
 
 .legenda-item {
@@ -526,10 +475,10 @@ tbody tr.aktif-baris {
 .legenda-subjudul {
     margin: 8px 0 6px;
     padding-top: 6px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--garis);
     font-size: 0.78rem;
     font-weight: 600;
-    color: #003852;
+    color: var(--utama);
 }
 
 .simbol-tematik {
@@ -585,13 +534,6 @@ body.is-resizing .panel-resizer {
         font-size: 1.05rem;
     }
 
-    /* Geser tombol floating ke kanan atas agar tidak menabrak zoom & reset view */
-    .map-floating-controls {
-        top: 12px;
-        right: 62px;
-        left: auto;
-    }
-
     /* Kecilkan legenda & koordinat agar tidak saling tindih di bawah */
     .legenda-peta {
         max-width: 155px;
@@ -636,18 +578,21 @@ body.is-resizing .panel-resizer {
     }
 }
 
-/* --- PENYEGARAN VISUAL --- */
-.site-header { background: #003852; padding: 8px 20px; box-shadow: none; border-bottom: 3px solid #003852; }
-.eyebrow { text-transform: none; letter-spacing: 0; }
-.subtitle { display: none; }
-.panel-filter { background: #f8fafc; border-radius: 8px; }
-th, td { padding: 6px 10px; font-variant-numeric: tabular-nums; }
-tbody tr:nth-child(even):not(.aktif-baris):not(:hover) { background: #f8fafc; }
-th:nth-child(2), td:nth-child(2) { position: sticky; left: 0; background: #fff; }
-th:nth-child(2) { z-index: 2; background: #f0f7fa; }
+
+.peta-redup { filter: grayscale(1) contrast(0.9) brightness(1.08); }
+.panel-filter { background: var(--lembut); }
+.meta-ringkas { font-size: 1rem; font-weight: 600; color: var(--utama); }
+.chip-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip-filter:empty { display: none; }
+.chip { border: 1px solid var(--utama); border-radius: 6px; background: #fff; color: var(--utama); font: inherit; font-size: 0.76rem; padding: 2px 8px; cursor: pointer; }
+/* Tabel ringkas: nama, jenis, panjang. Rincian lain ada di popup */
+th, td { padding: 7px 8px; white-space: normal; font-variant-numeric: tabular-nums; }
+th:is(:nth-child(1), :nth-child(4), :nth-child(n+6)),
+td:is(:nth-child(1), :nth-child(4), :nth-child(n+6)):not([colspan]) { display: none; }
+th:nth-child(5), td:nth-child(5) { text-align: right; }
+.popup-jalan strong { display: block; font-size: 0.95rem; color: var(--utama); border-bottom: 2px solid var(--jalan); padding-bottom: 4px; }
+.popup-jalan dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 0; }
+.popup-jalan dt { color: var(--redup); }
+.popup-jalan dd { margin: 0; font-weight: 500; }
 .hasil-analisis { max-height: 30vh; overflow-y: auto; margin: 8px 0; font-size: 0.8rem; }
-.baris-analisis {
-    display: flex; justify-content: space-between; width: 100%; padding: 4px 8px; margin-bottom: 2px;
-    border: 0; border-radius: 4px; font: inherit; cursor: pointer;
-    background: linear-gradient(90deg, #cde7f5 var(--porsi), transparent var(--porsi));
-}
+.baris-analisis { display: flex; justify-content: space-between; width: 100%; padding: 4px 8px; margin-bottom: 2px; border: 0; border-radius: 4px; font: inherit; cursor: pointer; background: linear-gradient(90deg, #cde7f5 var(--porsi), transparent var(--porsi)); }
