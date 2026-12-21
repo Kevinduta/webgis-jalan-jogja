@@ -1,7 +1,7 @@
 const UKURAN_HALAMAN = 250;
 const WARNA_JALAN = "#e68b15";
 const WARNA_JALAN_HOVER = "#fde047";
-const WARNA_BATAS_KELURAHAN = "#003852";
+const WARNA_BATAS_KELURAHAN = "#dc2626";
 const ZOOM_AWAL_MAKSIMAL = 16;
 const KOORDINAT_AWAL = [-7.7956, 110.3695];
 const ZOOM_AWAL = 14;
@@ -250,7 +250,7 @@ kontrolPanel.onAdd = () => {
     const wadah = L.DomUtil.create("div", "leaflet-bar leaflet-control");
     ikonPanelBtn = L.DomUtil.create("button", "ikon-panel-btn", wadah);
     ikonPanelBtn.type = "button";
-    ikonPanelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+    ikonPanelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Panel data</span>';
     L.DomEvent.disableClickPropagation(wadah);
     L.DomEvent.on(ikonPanelBtn, "click", () =>
         setPanelTerbuka(workspaceEl.classList.contains("panel-collapsed")));
@@ -428,7 +428,7 @@ function gayaRuas(item) {
     const z = map.getZoom();
     const skala = z <= 13 ? 0.9 : z === 14 ? 1.2 : z === 15 ? 1.6 : z === 16 ? 2.2 : 3;
     const lebar = (LEBAR_KELAS[item.jnsJln] ?? 1) * skala;
-    if (item === itemTerpilih) return { color: "#0891b2", weight: lebar + 4, opacity: 1 };
+    if (item === itemTerpilih) return { color: "#e00000", weight: lebar + 4, opacity: 1 };
     if (item === itemHover) return { color: WARNA_JALAN_HOVER, weight: lebar + 3, opacity: 1 };
     return { color: getWarnaDasarItem(item), weight: lebar, opacity: 0.92 };
 }
@@ -875,7 +875,7 @@ function muatBatasKelurahan(url) {
                     color: WARNA_BATAS_KELURAHAN,
                     weight: 2,
                     dashArray: "6 4",
-                    fillColor: "#003852",
+                    fillColor: "#ef4444",
                     fillOpacity: 0.04,
                     interactive: false
                 }),
