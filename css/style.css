@@ -5,7 +5,7 @@
     --sorot: #e3f0f7;
     --teks: #1e293b;
     --redup: #526173;
-    --jalan: #e68b15;
+    --aksen: #3b9ad9;
 }
 
 * {
@@ -34,14 +34,14 @@ body.webgis-app {
     background: var(--utama);
     color: #fff;
     padding: 9px 16px;
-    border-bottom: 3px solid var(--jalan);
+    border-bottom: 3px solid var(--aksen);
     z-index: 500;
 }
 
 .header-inner {
     max-width: 100%;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     gap: 16px;
 }
@@ -467,8 +467,8 @@ tbody tr.aktif-baris {
 .simbol-garis-kelurahan {
     width: 18px;
     height: 10px;
-    border: 2px dashed #dc2626;
-    background-color: rgba(239, 68, 68, 0.08);
+    border: 2px dashed var(--utama);
+    background-color: rgba(0, 56, 82, 0.08);
     flex-shrink: 0;
 }
 
@@ -585,14 +585,17 @@ body.is-resizing .panel-resizer {
 .chip-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .chip-filter:empty { display: none; }
 .chip { border: 1px solid var(--utama); border-radius: 6px; background: #fff; color: var(--utama); font: inherit; font-size: 0.76rem; padding: 2px 8px; cursor: pointer; }
-/* Tabel ringkas: nama, jenis, panjang. Rincian lain ada di popup */
-th, td { padding: 7px 8px; white-space: normal; font-variant-numeric: tabular-nums; }
-th:is(:nth-child(1), :nth-child(4), :nth-child(n+6)),
-td:is(:nth-child(1), :nth-child(4), :nth-child(n+6)):not([colspan]) { display: none; }
-th:nth-child(5), td:nth-child(5) { text-align: right; }
-.popup-jalan strong { display: block; font-size: 0.95rem; color: var(--utama); border-bottom: 2px solid var(--jalan); padding-bottom: 4px; }
+th, td { padding: 6px 10px; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even):not(.aktif-baris):not(:hover) { background: var(--lembut); }
+th:nth-child(2), td:nth-child(2) { position: sticky; left: 0; background: #fff; }
+th:nth-child(2) { z-index: 2; background: #f0f7fa; }
+.popup-jalan strong { display: block; font-size: 0.95rem; color: var(--utama); border-bottom: 2px solid var(--aksen); padding-bottom: 4px; }
 .popup-jalan dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 8px 0 0; }
 .popup-jalan dt { color: var(--redup); }
 .popup-jalan dd { margin: 0; font-weight: 500; }
 .hasil-analisis { max-height: 30vh; overflow-y: auto; margin: 8px 0; font-size: 0.8rem; }
 .baris-analisis { display: flex; justify-content: space-between; width: 100%; padding: 4px 8px; margin-bottom: 2px; border: 0; border-radius: 4px; font: inherit; cursor: pointer; background: linear-gradient(90deg, #cde7f5 var(--porsi), transparent var(--porsi)); }
+.logo-ugm { height: 42px; width: auto; flex-shrink: 0; }
+.ikon-panel-btn { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; background: #fff; color: var(--utama); cursor: pointer; }
+.ikon-panel-btn:hover, .ikon-panel-btn:focus-visible { background: var(--sorot); }
+.leaflet-touch .ikon-panel-btn, .leaflet-touch .reset-view-btn { width: 30px; height: 30px; }

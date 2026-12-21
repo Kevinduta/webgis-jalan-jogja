@@ -1,7 +1,7 @@
 const UKURAN_HALAMAN = 250;
 const WARNA_JALAN = "#e68b15";
 const WARNA_JALAN_HOVER = "#fde047";
-const WARNA_BATAS_KELURAHAN = "#dc2626";
+const WARNA_BATAS_KELURAHAN = "#003852";
 const ZOOM_AWAL_MAKSIMAL = 16;
 const KOORDINAT_AWAL = [-7.7956, 110.3695];
 const ZOOM_AWAL = 14;
@@ -9,32 +9,18 @@ const LEBAR_PANEL_MIN = 320;
 const LEBAR_PANEL_MAX = 760;
 const TOLERANSI_KLIK_JALAN_PX = 8;
 
+// Urutan kunci di sini = urutan di legenda
 const WARNA_TEMATIK_ATRIBUT = {
-    JNS_JLN: {
-        "Jalan Arteri": "#b91c1c",
-        "Jalan Kolektor": "#ea580c",
-        "Jalan Lokal": "#0284c7",
-        "Jalan Lain": "#7c3aed",
-        "-": "#64748b"
+    JNS_JLN: { // hirarki: makin hangat makin tinggi kelasnya, abu-abu = belum ada data
+        "Jalan Arteri": "#c62828", "Jalan Kolektor": "#ef7d00", "Jalan Lokal": "#1565c0",
+        "Jalan Lain": "#26a69a", "-": "#9e9e9e"
     },
-    KAPASITAS: {
-        "Mobil": "#1d4ed8",
-        "Motor": "#b45309",
-        "Pedestrian": "#15803d"
-    },
-    ARAH: {
-        "0": "#0f766e",
-        "1": "#c026d3"
-    },
-    PERKERASAN: {
-        "Aspal": "#334155",
-        "Aspal, Corblock": "#475569",
-        "Aspal, Pavingblock": "#57534e",
-        "Corblock": "#b45309",
-        "Corblock, Paving": "#a16207",
-        "Pavingblock": "#d97706",
-        "Baja": "#0369a1",
-        "Tanpa Perkerasan": "#4d7c0f"
+    KAPASITAS: { "Mobil": "#1565c0", "Motor": "#ef7d00", "Pedestrian": "#2e7d32" },
+    ARAH: { "0": "#00796b", "1": "#d81b60" },
+    PERKERASAN: { // warna mendekati material: aspal gelap, beton abu, paving bata
+        "Aspal": "#263238", "Aspal, Corblock": "#546e7a", "Aspal, Pavingblock": "#795548",
+        "Corblock": "#90a4ae", "Corblock, Paving": "#bc8f6f", "Pavingblock": "#c2571a",
+        "Baja": "#1976d2", "Tanpa Perkerasan": "#a1887f"
     }
 };
 
@@ -87,7 +73,7 @@ const layerJalan = L.layerGroup().addTo(map);
 const layerBatasKelurahan = L.layerGroup().addTo(map);
 
 L.control.layers(
-    { "Peta terang": petaTerang, "OpenStreetMap": osm, "Citra satelit": esriSatelit },
+    { "OpenStreetMap Grayscale": petaTerang, "OpenStreetMap": osm, "Esri World Imagery": esriSatelit },
     {
         "Jaringan Jalan Kota Yogyakarta": layerJalan,
         "Batas Kelurahan": layerBatasKelurahan
@@ -248,17 +234,31 @@ renderLegendaPeta();
 const workspaceEl = document.querySelector(".workspace");
 const sidePanelEl = document.getElementById("panel-atribut");
 const panelResizerEl = document.getElementById("panel-resizer");
-const togglePanelBtn = document.getElementById("toggle-panel-btn");
-const togglePanelLabel = document.getElementById("toggle-panel-label");
+const tutupPanelBtn = document.getElementById("tutup-panel-btn");
+let ikonPanelBtn = null;
 
 function setPanelTerbuka(terbuka) {
     workspaceEl.classList.toggle("panel-collapsed", !terbuka);
-    togglePanelBtn.setAttribute("aria-expanded", String(terbuka));
-    togglePanelLabel.textContent = terbuka ? "Sembunyikan panel" : "Tampilkan panel";
+    const teks = terbuka ? "Sembunyikan panel atribut" : "Tampilkan panel atribut";
+    ikonPanelBtn.title = teks;
+    ikonPanelBtn.setAttribute("aria-label", teks);
+    ikonPanelBtn.setAttribute("aria-expanded", String(terbuka));
 }
 
-togglePanelBtn.addEventListener("click", () =>
-    setPanelTerbuka(workspaceEl.classList.contains("panel-collapsed")));
+const kontrolPanel = L.control({ position: "topleft" });
+kontrolPanel.onAdd = () => {
+    const wadah = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+    ikonPanelBtn = L.DomUtil.create("button", "ikon-panel-btn", wadah);
+    ikonPanelBtn.type = "button";
+    ikonPanelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
+    L.DomEvent.disableClickPropagation(wadah);
+    L.DomEvent.on(ikonPanelBtn, "click", () =>
+        setPanelTerbuka(workspaceEl.classList.contains("panel-collapsed")));
+    return wadah;
+};
+kontrolPanel.addTo(map);
+setPanelTerbuka(true);
+tutupPanelBtn.addEventListener("click", () => setPanelTerbuka(false));
 
 let frameUkuran = null;
 new ResizeObserver(() => {
@@ -266,7 +266,6 @@ new ResizeObserver(() => {
     frameUkuran = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
 }).observe(mapContainerEl);
 
-const filterAktifBadge = document.getElementById("filter-aktif-badge");
 const resetFilterAtributBtn = document.getElementById("reset-filter-atribut");
 
 if (panelResizerEl && sidePanelEl && workspaceEl) {
@@ -410,7 +409,9 @@ function bangunPetaTematik(items, namaAtribut) {
         }
     });
 
-    return mapWarna;
+    const urutan = Object.keys(kamusTetap);
+    const posisi = (v) => (urutan.indexOf(v) + 1) || urutan.length + 1;
+    return new Map([...mapWarna].sort(([a], [b]) => posisi(a) - posisi(b)));
 }
 
 function getWarnaDasarItem(item) {
@@ -470,8 +471,6 @@ function renderChip() {
     document.getElementById("chip-filter").innerHTML = aktif.map((s) =>
         `<button type="button" class="chip" data-id="${s.id}" aria-label="Hapus filter ${escapeHTML(s.selectedOptions[0].text)}">` +
         `${escapeHTML(s.selectedOptions[0].text)} &times;</button>`).join("");
-    filterAktifBadge.hidden = !aktif.length;
-    filterAktifBadge.textContent = aktif.length;
 }
 
 document.getElementById("chip-filter").addEventListener("click", (e) => {
@@ -876,7 +875,7 @@ function muatBatasKelurahan(url) {
                     color: WARNA_BATAS_KELURAHAN,
                     weight: 2,
                     dashArray: "6 4",
-                    fillColor: "#ef4444",
+                    fillColor: "#003852",
                     fillOpacity: 0.04,
                     interactive: false
                 }),
@@ -999,7 +998,7 @@ function muatJalanGeoJSON(url) {
                 });
             }
 
-            setStatus(`${semuaDataJalan.length} ruas jalan · Survei lapangan 2026`, "sukses");
+            statusData.hidden = true;
             terapkanFilter(inputCariJalan ? inputCariJalan.value : "");
         })
         .catch((err) => {
